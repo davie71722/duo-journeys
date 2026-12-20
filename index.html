@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雙人旅程</title>
+<meta name="claude:search" content="兩人共用的私人旅程頁，像機票登機證一樣列出每段旅程的航班、住宿與票券。可切換旅程總覽、每日行程與預訂明細，並用顏色分辨各自或一起的行程。手機優先；日間是洋紅色帶配白色票根卡片的明亮風格，夜間是黑底香檳金的沉穩風格，也可跟隨裝置。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#fbf3f7;--card:#fff;--ink:#2a1633;--mute:#6c5775;--line:#ecd6e3;
+--hd:#fff;--hdi:#2a1633;--hdm:#6c5775;--tg:#f6e7f0;--hero:#d7006c;--heroi:#fff;--herom:#fff;--tkb:transparent;
+--acc:#d7006c;--acci:#fff;--acc2:#7a2486;
+--w:#245ba6;--l:#856000;--b:#096b91;--wt:#e6eefa;--lt:#fbf1d6;--bt:#e0f2f9;
+--sans:"Noto Sans TC",system-ui,sans-serif;--head:"Noto Sans TC",system-ui,sans-serif;--num:"Nunito","Noto Sans TC",sans-serif;--mono:"Nunito","Noto Sans TC",sans-serif;--hw:800}
+:root[data-look=night]{color-scheme:dark;
+--bg:#121110;--card:#1f1c19;--ink:#efe8dc;--mute:#aba192;--line:#38322b;
+--hd:#0b0a09;--hdi:#efe8dc;--hdm:#aba192;--tg:#ffffff14;--hero:#1a1714;--heroi:#efe8dc;--herom:#bcae98;--tkb:#4a3f31;
+--acc:#c9a76c;--acci:#17130e;--acc2:#c9a76c;
+--w:#95c0ff;--l:#ffe181;--b:#86ddff;--wt:#16263c;--lt:#33290c;--bt:#0f2c38;
+--head:"Noto Serif TC",serif;--num:"Cormorant Garamond","Noto Serif TC",serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--hw:700}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--hd);color:var(--hdi);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+h1{font:700 22px/1.1 var(--head);margin:0;letter-spacing:.04em}
+h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-inline-end:8px;vertical-align:middle}
+.mode{display:flex;background:var(--tg);border-radius:999px;padding:3px}
+.mode button{border:0;background:none;color:var(--hdm);font-size:14px;padding:0 12px;min-height:36px;border-radius:999px}
+.mode button[aria-pressed=true]{background:var(--acc);color:var(--acci);font-weight:700}
+nav{display:flex;gap:4px;margin-top:8px}
+nav button{flex:1;border:0;background:none;color:var(--hdm);min-height:46px;font-weight:500;border-bottom:3px solid transparent}
+nav button[aria-current=page]{color:var(--hdi);font-weight:700;border-color:var(--acc)}
+.hero{background:var(--hero);color:var(--heroi);padding:18px 0 30px}
+.hero .lbl{font-size:14px;color:var(--herom);margin:0 0 10px;font-weight:500}
+main{padding:20px 0 60px}
+.seg{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.seg button,.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:42px;font-size:15px}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--acc);color:var(--acci);border-color:var(--acc);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 18px;scroll-snap-type:x proximity}
+.chips button{flex:none;scroll-snap-align:start}
+h2{font:700 15px/1.3 var(--head);color:var(--acc2);margin:22px 0 10px}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 100px;width:100%;text-align:start;border:1px solid var(--tkb);padding:0;background:var(--card);color:var(--ink);border-radius:16px;position:relative;margin:0 0 14px;box-shadow:0 1px 0 var(--line);--nb:var(--bg)}
+.tk::before,.tk::after{content:"";position:absolute;right:91px;width:18px;height:18px;border-radius:50%;background:var(--nb)}
+.tk::before{top:-9px}.tk::after{bottom:-9px}
+.tk .mn{padding:14px 16px}
+.tk .st{border-left:2px dashed var(--line);padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.nm{font:700 17px/1.35 var(--head);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:var(--hw) clamp(34px,9vw,46px)/1 var(--num);letter-spacing:.02em;margin:8px 0 6px}
+.rt svg{width:.5em;height:.5em;fill:var(--acc);flex:none}
+.dt{font:700 14px/1.4 var(--mono);color:var(--mute)}
+.cd{font:var(--hw) 36px/1 var(--num)}.cd small{display:block;font:500 13px var(--sans);color:var(--mute);margin-top:2px}
+.cd.tx{font:700 18px/1.2 var(--head);white-space:nowrap;color:var(--acc)}
+.who{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.who::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.who.W{color:var(--w);background:var(--wt)}.who.L{color:var(--l);background:var(--lt)}.who.B{color:var(--b);background:var(--bt)}
+.ws{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.chk{font:700 13px var(--sans);color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 6px}
+.hero .tk{--nb:var(--hero);margin:0;box-shadow:0 10px 30px #0003}
+.hero .rt{font-size:clamp(38px,10vw,64px)}
+.day{margin:0 0 22px}
+.dh{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:6px}
+.dh b{font:var(--hw) 26px/1 var(--num)}.dh span{font:700 14px var(--mono);color:var(--mute)}
+.ev{display:grid;grid-template-columns:52px 4px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev .tm{font:700 14px/1.5 var(--mono);color:var(--mute)}
+.ev .bar{border-radius:4px;background:var(--b)}.ev .bar.W{background:var(--w)}.ev .bar.L{background:var(--l)}
+.ev .t{font-weight:500}.ev .s{font-size:14px;color:var(--mute)}
+.flag{font-size:14px;color:var(--acc);font-weight:700}
+.night{font-size:14px;color:var(--mute);padding-top:8px}
+.bk{background:var(--card);border:1px solid var(--tkb);border-radius:14px;padding:14px 16px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.bk .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.kd{font-size:13px;font-weight:700;color:var(--acc2)}
+.bk .t{font:700 16px/1.4 var(--head)}
+.bk .s{font-size:14px;color:var(--mute)}
+.pr{font:700 15px "IBM Plex Mono",ui-monospace,monospace;margin-top:6px}.pr.na{font-weight:400;color:var(--mute)}
+.codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp{border:1px dashed var(--acc);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 10px;min-height:38px;font:700 15px "IBM Plex Mono",ui-monospace,monospace}
+.note{background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin:18px 0 0;font-size:15px}
+.note p{margin:4px 0}
+details{margin-top:16px}summary{min-height:44px;display:flex;align-items:center;color:var(--mute);font-weight:500}
+dialog{border:0;padding:0;width:min(600px,100%);max-height:88vh;margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.sh{padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.shh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:22px;flex:none}
+.pass{background:var(--card);border:1px solid var(--tkb);border-radius:14px;margin:12px 0;overflow:hidden}
+.pass .ph{padding:10px 14px;border-bottom:2px dashed var(--line)}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.leg:last-child{border:0}
+.leg .ap{font:var(--hw) 30px/1 var(--num)}.leg .ap small{display:block;font:700 13px var(--mono);color:var(--mute);margin-top:4px}
+.leg .r{text-align:end}.leg .mid{text-align:center;font:700 13px var(--mono);color:var(--mute)}
+.go{display:flex;gap:10px;margin-top:14px}
+.go button{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--acc);color:var(--acci);font-weight:700}
+.go button+button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.empty{color:var(--mute);padding:20px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.foot{font-size:13px;color:var(--mute);margin-top:30px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1><i></i>雙人旅程</h1>
+<div class="mode" role="group" aria-label="顯示模式"><button id="m-day" data-m="day">日間</button><button id="m-night" data-m="night">夜間</button><button id="m-auto" data-m="auto">自動</button></div></div>
+<nav><button id="tab-overview" data-tab="overview">旅程總覽</button><button id="tab-daily" data-tab="daily">每日行程</button><button id="tab-bookings" data-tab="bookings">預訂明細</button></nav>
+</div></header>
+<section class="hero" id="hero"><div class="wrap" id="heroIn"></div></section>
+<main><div class="wrap" id="view"></div>
+<div class="wrap foot">資料整理自三個信箱的確認信、行事曆與 2026 年航班清單，最後更新 2026/12/20。時間皆為當地時間。</div></main>
+<dialog id="dlg"><div class="sh" id="sheet"></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+const F=(w,no,dep,arr,ref,x={})=>({k:'f',w,no,dep,arr,ref,...x});
+const H=(w,name,i,o,refs,x={})=>({k:'h',w,name,i,o,refs,...x});
+const O=(w,kind,title,d,t,ref,x={})=>({k:'o',w,kind,title,d,t,ref,...x});
+const A=(w,title,d,t,src,x={})=>({k:'a',w,title,d,t,src,...x});
+const T=[
+{id:'hkd',n:'北海道跨年',t:'CTS',s:'2025-12-29',e:'2026-01-05',v:[
+ F('B','長榮航空',['2025-12-29','','TPE',''],['2025-12-29','','CTS',''],'',{m:'兩人同班，航班號與時間未記'}),
+ F('B','ANA4867',['2025-12-29','18:40','CTS',''],['2025-12-29','19:30','MMB',''],'',{p:'ANA4867 含在 JL2718 的 Agoda 訂單；長榮去程信中未列'}),
+ H('B','湯元ホテル山水 美肌の湯','2025-12-29','2025-12-30',[],{m:'和室・含早餐',p:'¥13,000（行程規劃信）'}),
+ H('B','あかん遊久の里 鶴雅','2025-12-30','2025-12-31',[],{m:'露天風呂付洋室・含早晚餐',p:'¥85,086（行程規劃信）'}),
+ H('B','Tabist ホテルねむろ海陽亭','2025-12-31','2026-01-01',[],{m:'和室海側・含早餐',p:'¥24,900（行程規劃信）'}),
+ H('B','釧路湿原 ぽん・ぽんゆ','2026-01-01','2026-01-02',[],{m:'洋室・含早晚餐',p:'¥62,400（行程規劃信）'}),
+ H('B','ラビスタ阿寒川','2026-01-02','2026-01-03',[],{m:'含早晚餐',p:'¥44,400（行程規劃信）'}),
+ F('B','JL2718',['2026-01-03','17:20','MMB',''],['2026-01-03','18:10','CTS',''],'AX7MOP',{p:'NT$12,336.95・兩人，含 ANA4867（同一筆 Agoda 訂單）'}),
+ H('B','SOLARIA 西鉄ホテル札幌','2026-01-03','2026-01-05',[],{m:'King Room',p:'約 NT$8,000（行程規劃信）'}),
+ F('B','VZ571',['2026-01-05','09:30','CTS',''],['2026-01-05','13:30','TPE',''],'ORD0027410088',{p:'NT$11,556・兩人'})]},
+{id:'oka',n:'沖繩',t:'OKA',s:'2026-02-13',e:'2026-02-15',v:[
+ F('B','VZ568',['2026-02-13','14:45','TPE',''],['2026-02-13','17:10','OKA',''],'',{m:'易遊網 ORD0028611658',p:'王大維 TWD 6,616、林家柔 TWD 6,614'}),
+ F('B','IT231',['2026-02-15','09:45','OKA',''],['2026-02-15','10:20','TPE',''],'',{m:'易遊網 ORD0028611658',p:'每人 TWD 3,079（兩人來回合計 TWD 19,388）'}),
+ H('B','龍神ホテル浮島那覇（那霸）','2026-02-13','2026-02-15',['じゃらん 0EME9UWW'],{m:'トラベラーズツイン 25.2㎡',p:'¥49,600，折抵後 ¥41,400・到店付'})]},
+{id:'hkmo',n:'香港・澳門',t:'MFM',s:'2026-02-28',e:'2026-03-04',v:[
+ F('B','BR867',['2026-02-28','','TPE',''],['2026-02-28','','HKG',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('B','BR806',['2026-03-04','','MFM',''],['2026-03-04','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'TWD 13,094・兩人來回'}),
+ H('W','澳門威尼斯人','2026-03-02','2026-03-04',['易遊網 ORD0028396106'],{m:'豪華皇室套房・一大床・不含餐',p:'TWD 8,544'})]},
+{id:'mzg',n:'澎湖',t:'MZG',s:'2026-03-31',e:'2026-04-01',v:[
+ F('B','B7 8615',['2026-03-31','','TPE',''],['2026-03-31','','MZG',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('B','AE376',['2026-04-01','','MZG',''],['2026-04-01','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'TWD 7,606・兩人來回'}),
+ H('B','澎澄飯店（馬公）','2026-03-31','2026-04-01',['易遊網 ORD0028763067'],{m:'港景探索客房・兩大床・含兩人早餐',p:'TWD 3,334'})]},
+{id:'jp0429',n:'大阪・名古屋・東京',t:'TYO',s:'2026-04-29',e:'2026-05-11',v:[
+ F('L','GK50',['2026-04-29','','TPE',''],['2026-04-29','','OSA',''],'',{m:'2026 年航班清單補入，時間未記・之後經名古屋到東京'}),
+ F('W','TR866',['2026-05-08','','TPE',''],['2026-05-08','','TYO',''],'',{m:'2026 年航班清單補入，時間未記・到東京會合',p:'TWD 10,300（含 5/11 TR875 回程）'}),
+ F('B','TR875',['2026-05-11','','TYO',''],['2026-05-11','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'王大維含在 TR866 訂單；林家柔 JPY 33,067（含 40 公斤行李）'}),
+ H('L','OMO7 大阪 by 星野リゾート','2026-04-29','2026-04-30',['Agoda 1709378531'],{m:'雙床房',p:'NT$4,495.10（已付）'}),
+ H('L','APA Hotel 名古屋駅前北','2026-04-30','2026-05-01',['260318015868'],{m:'雙床禁菸',p:'¥14,000・到店付'}),
+ H('L','DEL style 名古屋納屋橋 by Daiwa Roynet','2026-05-02','2026-05-04',['じゃらん 0JM3LTX0'],{m:'標準雙床・不含餐',p:'¥73,800，折抵後 ¥66,000・到店付'}),
+ H('L','名古屋フラワーホテル','2026-05-04','2026-05-05',['じゃらん 0NM78QK1'],{m:'禁菸單人房',p:'¥11,990（刷卡已付）'})]},
+{id:'hk0530',n:'香港',t:'HKG',s:'2026-05-30',e:'2026-06-02',v:[
+ F('B','UO111',['2026-05-30','','TPE',''],['2026-05-30','','HKG',''],'',{m:'2026 年航班清單補入，時間未記',p:'TWD 12,522・兩人來回'}),
+ F('W','HK Express',['2026-06-02','','HKG',''],['2026-06-02','','TPE',''],'',{m:'2026 年航班清單補入，航班號與時間未記',p:'含在 UO111 同一筆易遊網訂單'})]},
+{id:'usa',n:'西雅圖・丹佛',t:'DEN',s:'2026-06-12',e:'2026-06-18',v:[
+ F('L','DL68',['2026-06-12','','TPE',''],['2026-06-12','','SEA',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('L','DL2543',['2026-06-12','','SEA',''],['2026-06-12','','DEN',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('L','DL1358',['2026-06-17','13:15','DEN',''],['2026-06-17','15:23','SEA',''],''),
+ F('L','DL69',['2026-06-17','16:20','SEA',''],['2026-06-18','19:55','TPE',''],'',{p:'NT$30,132（來回）'}),
+ H('L','Hampton Inn & Suites Denver/Downtown-Convention Center','2026-06-16','2026-06-17',['Agoda 1714651053'],{m:'一大床禁菸・含早餐',p:'NT$5,252.92（已付）'})]},
+{id:'hk0714',n:'香港',t:'HKG',s:'2026-07-14',e:'2026-07-18',v:[
+ F('B','航班號未記',['2026-07-14','','TPE',''],['2026-07-14','','HKG',''],'',{m:'兩人同行，時間未記'}),
+ F('B','HK Express',['2026-07-18','','HKG',''],['2026-07-18','','TPE',''],'',{m:'2026 年航班清單補入，航班號與時間未記',p:'TWD 11,926・兩人來回'})]},
+{id:'hk0803',n:'香港',t:'HKG',s:'2026-08-03',e:'2026-08-06',v:[
+ F('B','BR869',['2026-08-03','','TPE',''],['2026-08-03','','HKG',''],'',{m:'2026 年航班清單補入，時間未記',p:'每人 25,000 哩 + 兩人稅費 TWD 4,580'}),
+ F('W','BR872',['2026-08-06','','HKG',''],['2026-08-06','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'與 9/3 BR198 同一筆易遊網訂單，兩段共 TWD 7,236'})]},
+{id:'sel',n:'首爾',t:'SEL',s:'2026-08-08',e:'2026-08-11',v:[
+ F('L','TW644',['2026-08-08','','HKG',''],['2026-08-08','','SEL',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('L','CI163',['2026-08-11','','SEL',''],['2026-08-11','','TPE',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ H('L','Golden Tulip 仁川機場飯店','2026-08-08','2026-08-09',['Trip.com 1616332278286177'],{m:'住宅大床房・兩位成人',p:'TWD 5,231（已付）'}),
+ H('L','Golden Tulip 仁川機場飯店','2026-08-09','2026-08-10',['Trip.com 1616332278318565'],{m:'標準雙床房・兩位成人',p:'TWD 4,575（已付）'}),
+ H('L','Golden Tulip 仁川機場飯店','2026-08-10','2026-08-11',['Agoda 1758684837'],{m:'Standard Queen',p:'NT$3,240.73（已付）'})]},
+{id:'vie',n:'維也納',t:'VIE',s:'2026-08-21',e:'2026-08-27',v:[
+ F('W','BR65',['2026-08-21','','TPE',''],['2026-08-21','','VIE',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('W','BR66',['2026-08-27','','VIE',''],['2026-08-27','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'NT$48,039（來回）'}),
+ H('W','NH Collection Salzburg City（薩爾斯堡）','2026-08-22','2026-08-24',['0175078810'],{m:'Superior・一張 Queen 床・不含餐・不可退',p:'EUR 415.58（已預付），城市稅 EUR 7.10 到店付'}),
+ H('W','Seehotel Grüner Baum（哈修塔特）','2026-08-24','2026-08-25',['1834'],{m:'雙人房・含早餐',p:'EUR 469.30（城市稅另計）'}),
+ H('W','Almanac Palais Vienna（維也納）','2026-08-25','2026-08-27',['GHA 97728SG000153'],{m:'Almanac Deluxe',p:'EUR 654.76'})]},
+{id:'aug21',n:'林家柔台灣行',t:'TPE',s:'2026-08-21',e:'2026-08-23',v:[
+ F('L','CI920',['2026-08-21','','HKG',''],['2026-08-21','','TPE',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('L','CI923',['2026-08-23','','TPE',''],['2026-08-23','','HKG',''],'',{m:'2026 年航班清單補入，時間未記',p:'20,000 哩 + HKD 958'})]},
+{id:'tyo0903',n:'東京',t:'TYO',s:'2026-09-03',e:'2026-09-06',v:[
+ F('W','BR198',['2026-09-03','','TPE',''],['2026-09-03','','TYO',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('L','CI100',['2026-09-03','','TPE',''],['2026-09-03','','TYO',''],'',{m:'2026 年航班清單補入，時間未記'}),
+ F('W','BR195',['2026-09-06','','TYO',''],['2026-09-06','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'BR198 含在 8/6 BR872 訂單；BR195 TWD 7,575'}),
+ F('L','UO871',['2026-09-06','','TYO',''],['2026-09-06','','HKG',''],'',{m:'2026 年航班清單補入，時間未記',p:'CI100 里程票稅費 TWD 2,416；UO871 NT$7,484.03'}),
+ H('B','APA Hotel 新宿御苑前','2026-09-03','2026-09-05',['260821019505'],{inT:'16:00',m:'雙人房禁菸・不含餐',p:'¥35,500，點數折抵後 ¥33,500・到店付'}),
+ H('B','星野集團 界 鬼怒川','2026-09-05','2026-09-06',['KKNFRH265061'],{m:'和室・含早晚餐・2 位成人',p:'¥75,100（刷卡已付，含入浴稅）'})]},
+{id:'oct20',n:'林家柔台灣行',t:'TPE',s:'2026-10-15',e:'2026-10-20',v:[
+ F('L','BR872',['2026-10-15','','HKG',''],['2026-10-15','','TPE',''],'',{m:'2026 年航班清單補入，時間未記',p:'10,000 哩 + HKD 694'}),
+ F('L','CI601',['2026-10-20','07:20','TPE',''],['2026-10-20','09:15','HKG',''],'E9EPMN',{m:'只找到登機證'}),
+ H('B','台南遠東香格里拉','2026-10-16','2026-10-17',['12870010394'],{m:'特選尊榮客房・兩單床',p:'TWD 6,812（已預付）'})]},
+{id:'oct30',n:'林家柔台灣行',t:'TPE',s:'2026-10-30',e:'2026-11-01',v:[
+ F('L','UO116',['2026-10-30','18:40','HKG','T2'],['2026-10-30','20:25','TPE','T1'],'HBT2FA',{m:'易遊網 ORD0032593322',p:'NT$6,560'}),
+ F('L','UO115',['2026-11-01','17:40','TPE','T1'],['2026-11-01','19:45','HKG','T1'],'HBT2FA',{flag:'同日另有 CX565 回程，實際搭哪一班待核對'}),
+ F('L','CX565',['2026-11-01','19:35','TPE',''],['2026-11-01','21:40','HKG',''],'EJD29E',{flag:'同日另有 UO115 回程，實際搭哪一班待核對',p:'TWD 5,396'}),
+ A('W','雙和 AMEE 研討會（線上，全天）','2026-10-31','','行事曆')]},
+{id:'sin',n:'新加坡',t:'SIN',s:'2026-11-08',e:'2026-11-12',v:[
+ F('W','SQ879',['2026-11-08','17:35','TPE','T2'],['2026-11-08','22:20','SIN',''],'E49IFH',{p:'TWD 12,996（來回）'}),
+ H('W','The Capitol Kempinski Singapore','2026-11-08','2026-11-09',['GHA 4176SH155811'],{p:'到店付 SGD 202.07'}),
+ H('W','Hotel Waterloo Singapore','2026-11-09','2026-11-12',['514086811'],{m:'含早餐',p:'SGD 611.49（已預付）'}),
+ A('W','EMS Asia 2026 大會（11/8–11/12）','2026-11-08','','行事曆'),
+ A('W','GenAI EMS 工作坊（Ng Teng Fong CHI）','2026-11-09','09:00','行事曆',{tn:'到 17:00'}),
+ F('W','SQ878',['2026-11-12','11:40','SIN','T3'],['2026-11-12','16:20','TPE','T2'],'E49IFH')]},
+{id:'hk1116',n:'香港',t:'HKG',s:'2026-11-16',e:'2026-11-23',v:[
+ F('W','CX489',['2026-11-16','13:00','TPE',''],['2026-11-16','15:00','HKG',''],'FYDF66',{tn:'原訂 10:45 起飛，國泰通知延誤',p:'7,000 哩 + HKD 526'}),
+ O('W','交通','機場快線單程票','2026-11-16','','KKday 26KK222504966',{p:'NT$361（與 12/7 eSIM 同一次付款的合計）'}),
+ A('W','香港入境事務處預約（灣仔入境事務大樓）','2026-11-17','11:00','行事曆'),
+ A('W','AI 實務應用課程（線上）','2026-11-18','19:00','行事曆'),
+ A('W','新光前後貼片線上討論','2026-11-19','19:00','行事曆'),
+ F('W','HK Express',['2026-11-23','18:40','HKG',''],['2026-11-23','','TPE',''],'RGPV8B',{flag:'航班號與抵達時間不在信中',p:'HKD 854（刷卡 TWD 3,796）'})]},
+{id:'fuk',n:'福岡',t:'FUK',s:'2026-11-26',e:'2026-11-29',v:[
+ F('W','AK1510',['2026-11-26','12:00','TPE','T1'],['2026-11-26','15:20','FUK',''],'ICCYXM',{m:'Trip.com 1616330301496514',tn:'時間已異動',p:'TWD 10,350（來回）'}),
+ H('B','CANDEO HOTELS 福岡天神','2026-11-26','2026-11-29',['3482-9360-8272','3430-1777-0828'],{inT:'15:00',outT:'11:00',m:'兩筆連住・到店付款',p:'到店付 ¥19,884 + ¥52,366（未含住宿稅）'}),
+ F('L','UO600',['2026-11-26','07:50','HKG','T2'],['2026-11-26','11:55','FUK',''],'V3EJ3L',{m:'Trip.com 1616332861930114・含 2 件 20 公斤託運',tn:'已改期為 11/26',p:'TWD 13,385（含 UO639 回程）'}),
+ A('W','YOASOBI 演唱會（MIZUHO PayPay 巨蛋福岡）','2026-11-28','18:00','行事曆與 Lawson Ticket 信',{tn:'時間依行事曆'}),
+ F('W','AK1511',['2026-11-29','16:20','FUK',''],['2026-11-29','18:10','TPE',''],'ICCYXM',{tn:'通知預估 17:35 抵達'}),
+ F('L','UO639',['2026-11-29','18:00','FUK',''],['2026-11-29','21:00','HKG',''],'SBL9KD',{tn:'通知預估 20:22 抵達',p:'含在 UO600 的 Trip.com 訂單'})]},
+{id:'hk1207',n:'香港',t:'HKG',s:'2026-12-07',e:'2026-12-08',v:[
+ F('W','UO113',['2026-12-07','14:50','TPE','T1'],['2026-12-07','16:55','HKG','T1'],'D3U6TY',{m:'Trip.com 1616334710258114',p:'TWD 5,745（來回）'}),
+ O('W','網路','港澳 eSIM','2026-12-07','','KKday 26KK222504766',{p:'含在 11/16 機場快線同一次付款 NT$361'}),
+ O('W','網路','Xplori 港澳 eSIM','2026-12-08','','KKday 26KK208864875',{p:'NT$48'}),
+ F('W','UO116',['2026-12-08','18:40','HKG','T2'],['2026-12-08','20:25','TPE','T1'],'D3U6TY'),
+ O('W','票券','Chiikawa Clinic 入場','2026-12-08','11:00','Klook NTJ664464',{m:'日期時間取自行事曆'}),
+ O('L','票券','Chiikawa Clinic 入場','','','Klook UVA047659',{flag:'使用日期不在信中，可能與王大維同場 12/8 11:00'}),
+ O('W','交通','機場快線來回票（香港站）','','','Klook UYE062064',{m:'12/8 訂購，90 天內有效',p:'NT$679（依 Klook 收據）'})]},
+{id:'dec13',n:'林家柔台灣行',t:'TPE',s:'2026-12-10',e:'2026-12-13',v:[
+ F('L','UO116',['2026-12-10','18:40','HKG','T2'],['2026-12-10','20:25','TPE','T1'],'R5DF4F',{p:'HKD 1,088（來回）'}),
+ O('L','交通','機場接送：竹北 → 桃園機場','2026-12-13','12:00','aeroride DH20261120233001',{tn:'接 UO113',m:'以王大維名義預訂・1 位乘客',p:'0 元（信用卡權益）'}),
+ F('L','UO113',['2026-12-13','14:50','TPE','T1'],['2026-12-13','16:55','HKG','T1'],'R5DF4F'),
+ A('W','湖口仁慈院前輸血討論會議','2026-12-10','09:30','行事曆'),
+ A('W','光明管制藥品查核','2026-12-10','14:00','行事曆'),
+ A('W','芎林管制藥品查核及出勤','2026-12-10','16:00','行事曆'),
+ A('W','仁慈 TRM 課程','2026-12-11','12:00','行事曆'),
+ A('W','新工管制藥品查核及輸血教學','2026-12-11','15:00','行事曆')]},
+{id:'dec23',n:'林家柔台灣行',t:'TPE',s:'2026-12-23',e:'2026-12-27',v:[
+ F('L','CX402',['2026-12-23','18:25','HKG','T1'],['2026-12-23','20:10','TPE','T1'],'5I6WQU',{p:'HKD 3,008（來回）'}),
+ F('L','CX473',['2026-12-27','18:40','TPE','T1'],['2026-12-27','20:45','HKG',''],'5I6WQU'),
+ A('W','TP 甄試術科（為恭醫院東興院區，頭份）','2026-12-23','10:30','行事曆',{tn:'到 15:40'}),
+ A('W','TP 術科慶功宴','2026-12-23','17:30','行事曆',{tn:'到 19:00'}),
+ A('W','湖口分隊','2026-12-26','09:00','行事曆',{tn:'到 12:00'})]},
+{id:'tnn',n:'台南',t:'TNN',s:'2026-12-21',e:'2026-12-22',v:[
+ H('W','台南大員皇冠假日酒店','2026-12-21','2026-12-22',['Agoda 1807088817'],{p:'NT$3,800.31（已付，不可退）'}),
+ A('W','偏遠地區急診改善小組會議（佳里奇美醫院）','2026-12-22','14:00','行事曆',{tn:'到 16:00'})]},
+{id:'hksz',n:'香港・深圳',t:'HKG',s:'2026-12-30',e:'2027-01-02',v:[
+ F('W','BR867',['2026-12-30','09:50','TPE','T2'],['2026-12-30','11:50','HKG','T1'],'52TEND',{m:'里程兌換・商務艙',p:'35,000 哩 + TWD 5,622 稅費'}),
+ H('B','深圳凱賓斯基酒店','2026-12-30','2027-01-01',['GHA 76754SH287174'],{m:'2 位成人',p:'到店付 CNY 2,024.18'}),
+ F('W','BR872',['2027-01-02','19:40','HKG','T1'],['2027-01-02','21:25','TPE','T2'],'52TEND',{m:'里程兌換・經濟艙'})]},
+{id:'tyo',n:'東京・草津',t:'NRT',s:'2027-01-06',e:'2027-01-10',v:[
+ F('L','UO650',['2027-01-06','14:00','HKG','T2'],['2027-01-06','19:05','NRT','T2'],'EYLJXT',{m:'只有隨身小件行李',p:'HKD 2,266（來回）'}),
+ F('L','UO647',['2027-01-10','19:00','NRT','T2'],['2027-01-10','23:25','HKG','T1'],'EYLJXT'),
+ H('L','APA Hotel 京成上野駅前南','2027-01-06','2027-01-07',['261209001057'],{inT:'19:00',m:'官網已確認・標準單人房・家柔',p:'¥9,000・Apple Pay 已付'}),
+ F('W','TR866',['2027-01-07','06:50','TPE','T1'],['2027-01-07','10:55','NRT','T1'],'UJZ2XE'),
+ H('B','La Vista 草津ヒルズ（官網）','2027-01-07','2027-01-08',['2026121386304212'],{inT:'17:10',m:'12/13 重訂・豪華雙床 37㎡・一泊二食',p:'¥46,100・到店付（現金或信用卡）',flag:'1/7 豪華雙床、1/8 雙床房型不同，飯店 12/13 來信說兩晚要換房'}),
+ H('B','La Vista 草津ヒルズ（樂天）','2027-01-08','2027-01-09',['樂天 21315097342124'],{outT:'10:50',m:'雙床山景・含早晚餐',p:'NT$10,884（約 ¥52,313），另付 ¥150 稅'}),
+ H('B','APA Hotel 巣鴨駅前','2027-01-09','2027-01-10',['261209024711'],{inT:'15:15',m:'官網已確認・雙床禁菸・JR 巣鴨站正面口步行 2 分・大浴場 15:00–02:00、06:00–10:00',p:'¥21,300・到店付'}),
+ A('W','入境、領行李','2027-01-07','10:55','行程討論',{tn:'預留 55 分鐘，11:50 前出關'}),
+ O('W','交通','Skyliner 22 號　成田 → 京成上野','2027-01-07','11:58','',{m:'12:43 抵達・延誤可改 124 號 12:19、26 號 12:38、28 號 12:59',tn:'12:43 抵達・延誤可改 124 號 12:19、26 號 12:38、28 號 12:59',p:'待購票'}),
+ A('B','京成上野站會合','2027-01-07','12:43','行程討論',{tn:'家柔 1/6 已到東京，兩人在這裡會合，再步行到 JR 上野轉乘，約 27 分鐘'}),
+ O('B','交通','北陸新幹線 Asama 613　上野 → 輕井澤','2027-01-07','13:10','',{m:'14:15 抵達・建議訂相鄰、可變更的指定席・備案 Asama 615 14:10 → 15:20，仍趕得上接駁車',tn:'14:15 抵達・建議訂相鄰、可變更的指定席・備案 Asama 615 14:10 → 15:20，仍趕得上接駁車',p:'待購票'}),
+ A('B','輕井澤王子購物廣場','2027-01-07','14:15','行程討論',{tn:'午餐、購物，15:45 到接駁車集合點'}),
+ O('B','交通','飯店免費接駁車　輕井澤 → 草津','2027-01-07','16:00','2271187',{m:'15:45 在南口 Outlet 側一樓電梯附近集合・17:10 到飯店・行李已備註兩件',tn:'15:45 在南口 Outlet 側一樓電梯附近集合・17:10 到飯店・行李已備註兩件',p:'免費・已預約'}),
+ A('B','飯店晚餐、泡湯、消夜','2027-01-07','晚上','行程討論',{tn:'La Vista 草津 Hills'}),
+ A('B','早餐、泡湯、整理行李','2027-01-09','08:00','行程討論',{tn:'早餐 08:00–09:00，泡湯和整理行李到 10:30'}),
+ O('B','交通','飯店免費接駁車　草津 → 輕井澤','2027-01-09','11:10','2271189',{m:'10:50 退房集合・12:30 到輕井澤站・行李已備註兩件・積雪延誤可改 Asama 618',tn:'10:50 退房集合・12:30 到輕井澤站・行李已備註兩件・積雪延誤可改 Asama 618',p:'免費・已預約'}),
+ O('B','交通','北陸新幹線 Asama 616　輕井澤 → 東京','2027-01-09','13:00','',{m:'14:12 到東京站，兩人在這裡分開・備案 Asama 618 13:57 → 15:12，預估 16:15 到立川，仍趕得上演唱會',tn:'14:12 到東京站，兩人在這裡分開・備案 Asama 618 13:57 → 15:12，預估 16:15 到立川，仍趕得上演唱會',p:'待購票'}),
+ A('W','山手線回巣鴨','2027-01-09','14:30','行程討論',{tn:'15:00 到 APA 巣鴨駅前，入住、整理兩件行李，之後自由活動、泡湯，18:00 晚餐'}),
+ A('L','中央線中央特快往立川','2027-01-09','14:30','行程討論',{tn:'15:15 到立川站，用餐、買演唱會周邊'}),
+ A('L','張祐榮演唱會（TACHIKAWA STAGE GARDEN）','2027-01-09','18:00','行程討論',{tn:'17:00 開放入場・JR 立川站北口步行約 8 分・預估 21:00 結束'}),
+ A('L','立川 → 新宿 → 巣鴨','2027-01-09','21:15','行程討論',{tn:'預估 22:15 回到飯店和大維會合'}),
+ A('B','大浴場、休息','2027-01-09','22:30','行程討論',{tn:'APA 巣鴨駅前'}),
+ O('B','交通','Skyliner　日暮里 → 成田','2027-01-10','','',{m:'時間未定',tn:'時間未定',p:'待購票'}),
+ F('W','TR875',['2027-01-10','19:45','NRT','T1'],['2027-01-10','22:55','TPE','T1'],'UJZ2XE',{p:'TWD 9,670（其中 TWD 1,226 用里程折抵）'})]},
+{id:'feb4',n:'林家柔台灣行',t:'TPE',s:'2027-02-04',e:'2027-02-09',v:[
+ F('L','CI910',['2027-02-04','14:05','HKG','T1'],['2027-02-04','15:50','TPE','T2'],'598Z54',{m:'易遊網 ORD0032632334',p:'NT$7,937（來回）'}),
+ F('L','CI923',['2027-02-09','18:00','TPE','T2'],['2027-02-09','20:10','HKG','T1'],'598Z54')]},
+{id:'bkk',n:'曼谷',t:'BKK',s:'2027-02-17',e:'2027-02-22',v:[
+ F('L','UO712',['2027-02-17','09:15','HKG','T2'],['2027-02-17','11:20','BKK',''],'K4UW6F',{m:'含 20 公斤託運',p:'HKD 2,078（來回）'}),
+ H('L','曼谷白金水門諾富特','2027-02-17','2027-02-19',['QVWSCKFB'],{outT:'12:00',m:'飯店 12/18 來信確認已經由飯店付款連結付清，附收據',p:'THB 8,115.18・預付不可退・已付清'}),
+ F('W','JX745',['2027-02-19','13:25','TPE','T2'],['2027-02-19','16:30','BKK',''],'59OW8N',{m:'易遊網 ORD0032999266',p:'NT$9,965（來回）'}),
+ H('B','NH Bangkok Asoke','2027-02-19','2027-02-22',['GHA 49026SH002949'],{m:'2 位成人・Superior King',p:'THB 9,488.78（入住前一天扣首晚）'}),
+ F('L','UO713',['2027-02-22','12:00','BKK',''],['2027-02-22','15:55','HKG','T1'],'K4UW6F'),
+ F('W','JX742',['2027-02-22','13:45','BKK',''],['2027-02-22','18:25','TPE','T2'],'59OW8N')]}
+];
+const NM={W:'王大維',L:'林家柔',B:'兩人'};
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=iso(new Date());
+const fd=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`};
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const who=w=>`<span class="who ${w}">${NM[w]}</span>`;
+const PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const key=v=>v.k=='f'?v.dep[0]+v.dep[1]:v.k=='h'?(v.i||'9')+(v.inT||'15:00'):(v.d||'9')+(v.t||'');
+T.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
+for(const t of T){
+ const first={};
+ for(const v of [...t.v].filter(v=>v.k!='a').sort((a,b)=>key(a)<key(b)?-1:1))for(const w of v.w=='B'?['W','L']:[v.w])first[w]??=key(v);
+ t.ws=Object.keys(first).sort((a,b)=>first[a]<first[b]?-1:1);
+ if(!t.f)t.f=[...new Set(t.ws.map(w=>t.v.filter(v=>v.k=='f'&&(v.w==w||v.w=='B')).sort((a,b)=>a.dep[0]<b.dep[0]?-1:1)[0]?.dep[2]).filter(Boolean))].join('・');
+ t.flags=(t.x||[]).length+t.v.filter(v=>v.flag).length;
+}
+const pills=t=>t.ws.length==2&&t.v.some(v=>v.w=='B')?who('B'):t.ws.map(who).join('');
+const span=t=>fd(t.s)+(t.s!=t.e?' – '+fd(t.e):'');
+const upcoming=T.filter(t=>t.e>=today),past=T.filter(t=>t.e<today).reverse();
+const S={when:'f',sel:(upcoming[0]||T[T.length-1]).id};
+const card=t=>{
+ const n=dd(today,t.s);
+ const cd=t.s<=today&&today<=t.e?'<div class="cd tx">旅途中</div>':n>0?`<div class="cd">${n}<small>天後</small></div>`:`<div class="cd">${dd(t.s,t.e)+1}<small>天</small></div>`;
+ return `<button class="tk" data-id="${t.id}"><div class="mn"><div class="nm">${esc(t.n)}${t.flags?`<span class="chk">${t.flags} 項待核對</span>`:''}</div>
+ <div class="rt">${t.f?`${esc(HM(t.f))}${PL}`:''}${esc(HM(t.t))}</div><div class="dt">${span(t)}</div></div><div class="st">${cd}<div class="ws">${pills(t)}</div></div></button>`};
+function hero(){
+ const t=upcoming[0];
+ $('#hero').hidden=S.tab!='overview'||!t;
+ if(t)$('#heroIn').innerHTML=`<p class="lbl">${t.s<=today?'正在進行的旅程':'下一趟旅程'}</p>${card(t)}`;
+}
+function overview(){
+ const list=S.when=='f'?upcoming.slice(1):past;
+ let m='',h='';
+ for(const t of list){const k=t.s.slice(0,7);if(k!=m){m=k;h+=`<h2>${+k.slice(0,4)} 年 ${+k.slice(5)} 月</h2>`}h+=card(t)}
+ return `<div class="seg" role="group" aria-label="旅程時間"><button id="w-f" data-when="f" aria-pressed="${S.when=='f'}">之後的旅程</button><button id="w-p" data-when="p" aria-pressed="${S.when=='p'}">過去的旅程</button></div>${h||'<p class="empty">沒有其他旅程。</p>'}`;
+}
+const chips=()=>`<div class="chips" id="chips">${[...T].reverse().map(t=>`<button data-sel="${t.id}" aria-pressed="${t.id==S.sel}">${fd(t.s).replace(/（.）/,'')} ${esc(t.n)}</button>`).join('')}</div>`;
+const trip=()=>T.find(t=>t.id==S.sel);
+const HM=c=>[...new Set(String(c).split('・').map(x=>x=='TPE'||x=='TSA'?'新竹':x))].join('・');
+const fl=v=>`${esc(v.no)}　${v.dep[2]}${v.dep[3]?' '+v.dep[3]:''} → ${v.arr[2]}${v.arr[3]?' '+v.arr[3]:''}`;
+const AL={AE:'華信航空',AK:'亞洲航空',ANA:'全日空',B7:'立榮航空',BR:'長榮航空',CI:'中華航空',CX:'國泰航空',DL:'達美航空',GK:'捷星日本',IT:'台灣虎航',JL:'日本航空',JX:'星宇航空',SQ:'新加坡航空',TR:'酷航',TW:'德威航空',UO:'香港快運',VZ:'泰越捷航空'};
+const AP={TPE:'桃園',TSA:'松山',MZG:'澎湖',HKG:'香港',MFM:'澳門',SIN:'新加坡',FUK:'福岡',CTS:'新千歲',MMB:'女滿別',OKA:'沖繩那霸',NRT:'成田',HND:'羽田',TYO:'東京',OSA:'大阪',SEL:'首爾',BKK:'曼谷',VIE:'維也納',SEA:'西雅圖',DEN:'丹佛'};
+const TZ=(c,d)=>{const mo=+d.slice(5,7),su=mo>=4&&mo<=10;return {VIE:su?2:1,SEA:su?-7:-8,DEN:su?-6:-7,BKK:7,TPE:8,TSA:8,MZG:8,HKG:8,MFM:8,SIN:8}[c]??9};
+const utc=(x)=>{const[a,b,c]=x[0].split('-').map(Number),[h,m]=x[1].split(':').map(Number);return Date.UTC(a,b-1,c,h,m)-TZ(x[2],x[0])*3600e3};
+const dur=ms=>{const m=Math.round(ms/6e4);return m>0?(m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分'):''};
+const fname=no=>{const c=(String(no).match(/^([A-Z]{3}|[A-Z0-9]{2})(?=\s?\d)/)||[])[1];return c&&AL[c]?AL[c]+' '+no:no};
+const pt=x=>`${AP[x[2]]||x[2]}${x[3]?' '+x[3]:''}`;
+function daily(){
+ const t=trip(),it=[];
+ for(const v of t.v){
+  if(v.cx)continue;
+  if(v.k=='f'){
+   const fly=v.dep[1]&&v.arr[1]?dur(utc(v.arr)-utc(v.dep)):'';
+   const pv=v.dep[1]&&t.v.filter(u=>u.k=='f'&&u!=v&&u.arr[2]==v.dep[2]&&u.arr[1]&&(u.w==v.w||u.w=='B'||v.w=='B')).map(u=>utc(v.dep)-utc(u.arr)).filter(x=>x>0&&x<864e5).sort((a,b)=>a-b)[0];
+   it.push({d:v.dep[0],t:v.dep[1],w:v.w,a:esc(fname(v.no)),b:[`${esc(pt(v.dep))} ${v.dep[1]||'時間未記'} → ${esc(pt(v.arr))} ${v.arr[1]||'時間未記'}${v.arr[0]!=v.dep[0]?'（+1）':''}`,fly&&'飛行 '+fly,pv&&'轉機 '+dur(pv),v.tn&&esc(v.tn)].filter(Boolean).join('・'),p:v.p,f:v.flag})}
+  else if(v.k=='h'&&v.i){it.push({d:v.i,t:v.inT||'',st:'15',w:v.w,a:'入住 '+esc(v.name),b:esc([v.m,dd(v.i,v.o)+' 晚'].filter(Boolean).join('・')),p:v.p});
+   it.push({d:v.o,t:v.outT||'11:00',w:v.w,a:'退房 '+esc(v.name),b:v.outT?'':'預設退房時間 11:00',f:v.flag})}
+  else if(v.k=='o')it.push({d:v.d,t:v.t,st:'12',w:v.w,a:esc(v.title),b:esc(v.tn||v.m||''),p:v.p,f:v.flag});
+  else if(v.k=='a')it.push({d:v.d,t:v.t,w:v.w,a:esc(v.title),b:esc(v.tn||''),f:v.flag});
+ }
+ const row=e=>`<div class="ev"><div class="tm">${e.t||''}</div><div class="bar ${e.w}"></div><div><div class="t">${e.a}</div>${e.b?`<div class="s">${e.b}</div>`:''}${e.p?`<div class="pr" style="font-size:14px;margin-top:2px">${esc(e.p)}</div>`:''}<div class="s">${who(e.w)}</div>${e.f?`<div class="flag">待核對：${esc(e.f)}</div>`:''}</div></div>`;
+ let h=chips()+`<div class="nm" style="font-size:22px">${esc(t.n)}</div><div class="dt" style="margin-bottom:14px">${span(t)}</div>`;
+ for(let i=0,d=t.s;d<=t.e;i++,d=add(t.s,i)){
+  const ev=it.filter(e=>e.d==d).sort((a,b)=>((a.t||a.st)<(b.t||b.st)?-1:1));
+  const ht=t.v.filter(v=>v.k=='h'&&v.i&&v.i<=d&&d<v.o);
+  h+=`<section class="day"><div class="dh"><b>第 ${i+1} 天</b><span>${fd(d)}</span></div>${ev.map(row).join('')||'<p class="night">這天沒有預訂項目。</p>'}${ht.map(v=>`<p class="night">今晚住：${esc(v.name)}（${NM[v.w]}）</p>`).join('')}</section>`;
+ }
+ const und=it.filter(e=>!e.d);
+ if(und.length)h+=`<section class="day"><div class="dh"><b>日期未定</b></div>${und.map(row).join('')}</section>`;
+ const nh=t.v.filter(v=>v.k=='h'&&!v.i);
+ if(nh.length)h+=`<div class="note">${nh.map(v=>`<p>${esc(v.name)}：${esc(v.flag)}，所以沒有排進每日行程。</p>`).join('')}</div>`;
+ return h;
+}
+function bookings(){
+ const t=trip(),g=[];
+ for(const v of t.v){
+  if(v.k=='f'){let b=g.find(x=>x.k=='f'&&x.w==v.w&&x.ref==v.ref);if(!b)g.push(b={k:'f',w:v.w,ref:v.ref,legs:[],o:[],fg:[]});b.legs.push(v);if(v.m)b.o.push(v.m);if(v.p)b.p=v.p;if(v.flag)b.fg.push(v.no+'：'+v.flag)}
+  else if(v.k!='a')g.push(v);
+ }
+ const cp=r=>!r?'':`<button class="cp" data-cp="${esc(r.split(' ').pop())}" aria-label="複製 ${esc(r)}">${esc(r)}</button>`;
+ const pr=b=>b.p?`<div class="pr">${esc(b.p)}</div>`:'<div class="pr na">價錢：信中未列</div>';
+ const row=b=>{
+  if(b.k=='f')return `<div class="bk"><div class="hd"><span class="kd">機票</span>${who(b.w)}</div><div class="t">${b.legs.map(v=>esc(v.no)).join('・')}</div>
+  <div class="s">${b.legs.map(v=>`${fd(v.dep[0])} ${v.dep[2]} → ${v.arr[2]}`).join('<br>')}</div>${b.o.length?`<div class="s">${b.o.map(esc).join('・')}</div>`:''}
+  ${pr(b)}${b.fg.map(f=>`<div class="flag">待核對：${esc(f)}</div>`).join('')}<div class="codes">${cp(b.ref)}</div></div>`;
+  const ttl=b.k=='h'?esc(b.name):esc(b.title),kd=b.k=='h'?'住宿':esc(b.kind);
+  const dt=b.k=='h'?(b.i?`${fd(b.i)} – ${fd(b.o)}・${dd(b.i,b.o)} 晚`:'日期未核對'):(b.d?fd(b.d)+(b.t?' '+b.t:''):'日期不在信中');
+  return `<div class="bk"><div class="hd"><span class="kd">${kd}</span>${who(b.w)}</div><div class="t">${ttl}</div><div class="s">${dt}${b.m?'・'+esc(b.m):''}</div>
+  ${pr(b)}${b.flag?`<div class="flag">待核對：${esc(b.flag)}</div>`:''}<div class="codes">${(b.refs||[b.ref]).map(cp).join('')}</div></div>`};
+ const live=g.filter(b=>!b.cx),cx=g.filter(b=>b.cx);
+ return chips()+`<div class="nm" style="font-size:22px">${esc(t.n)}</div><div class="dt" style="margin-bottom:14px">${span(t)}</div>`+live.map(row).join('')
+  +(cx.length?`<details><summary>已取消的預訂（${cx.length}）</summary>${cx.map(row).join('')}</details>`:'')
+  +(t.x?`<div class="note">${t.x.map(s=>`<p>${esc(s)}</p>`).join('')}</div>`:'')
+  +'<p class="foot">點一下訂位代碼即可複製。</p>';
+}
+function sheet(id){
+ const t=T.find(x=>x.id==id);S.sel=id;
+ const legs=w=>t.v.filter(v=>v.k=='f'&&v.w==w).map(v=>`<div class="leg"><div class="ap">${v.dep[2]}<small>${fd(v.dep[0]).replace(/（.）/,'')} ${v.dep[1]}</small></div>
+  <div class="mid">${esc(v.no)}<br>${PL.replace('<svg','<svg width="18" height="18" style="fill:var(--acc)"')}</div><div class="ap r">${v.arr[2]}<small>${v.arr[1]||'—'}</small></div></div>`).join('');
+ $('#sheet').innerHTML=`<div class="grab"></div><div class="shh"><div><div class="nm" style="font-size:22px">${esc(t.n)}</div><div class="dt">${span(t)}</div></div><button class="x" id="close" aria-label="關閉">×</button></div>
+ ${t.ws.map(w=>{const l=legs(w);return `<div class="pass"><div class="ph">${who(w)}</div>${l||'<div class="leg"><div class="s" style="grid-column:1/-1;color:var(--mute)">這趟沒有'+NM[w]+'的航班訂位</div></div>'}</div>`}).join('')}
+ ${t.flags?`<p class="flag">${t.flags} 項待核對，詳見預訂明細。</p>`:''}
+ <div class="go"><button id="to-daily" data-go="daily">每日行程</button><button id="to-bk" data-go="bookings">預訂明細</button></div>`;
+ $('#dlg').showModal();
+}
+const $=s=>document.querySelector(s);
+const R=document.documentElement;
+function render(){
+ const h=location.hash.slice(1);S.tab=['overview','daily','bookings'].includes(h)?h:'overview';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab==S.tab?'page':'false'));
+ hero();
+ $('#view').innerHTML=S.tab=='daily'?daily():S.tab=='bookings'?bookings():overview();
+ $('#chips [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+let mode='auto';try{mode=localStorage.getItem('duo-mode')||'auto'}catch(e){}
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function look(){
+ const th=R.dataset.theme;
+ R.dataset.look=mode!='auto'?mode:th=='dark'?'night':th=='light'?'day':mq.matches?'night':'day';
+ document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+}
+function setMode(m){mode=m;try{localStorage.setItem('duo-mode',m)}catch(e){}look()}
+look();
+mq.addEventListener?.('change',look);
+const themeWatch=new MutationObserver(look);themeWatch.observe(R,{attributes:true,attributeFilter:['data-theme']});
+let tt;const toast=s=>{const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');const dlg=$('#dlg');
+ if(e.target==dlg){dlg.close();return}
+ if(!b)return;
+ if(b.dataset.m)setMode(b.dataset.m);
+ else if(b.dataset.tab)location.hash=b.dataset.tab;
+ else if(b.dataset.when){S.when=b.dataset.when;render()}
+ else if(b.dataset.sel){S.sel=b.dataset.sel;render()}
+ else if(b.dataset.id)sheet(b.dataset.id);
+ else if(b.id=='close')dlg.close();
+ else if(b.dataset.go){dlg.close();if(location.hash.slice(1)==b.dataset.go)render();else location.hash=b.dataset.go;scrollTo(0,0)}
+ else if(b.dataset.cp){const c=b.dataset.cp;navigator.clipboard.writeText(c).then(()=>toast('已複製 '+c),()=>toast('無法複製，請長按選取'))}
+});
+addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
